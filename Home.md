@@ -11,7 +11,7 @@
 ## Quick Start
 
 ```bash
-pip install satusehat-integration-python
+pip install satusehat-integration
 ```
 
 ```env

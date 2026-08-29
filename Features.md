@@ -242,5 +242,5 @@ All 38 resources supported via PayloadBuilder (fluent API).
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 4.11.0 | 2026-08-29 | feat: 112 FHIR R4 builders (50 SATUSEHAT + 62 FHIR R4) |
 | 1.0.0 | 2026-08-29 | Initial release: DataType (32 classes), SSRequest, SSResponse, PayloadBuilder (38 classes) |
-| 0.x.x | TBD | Early development versions |

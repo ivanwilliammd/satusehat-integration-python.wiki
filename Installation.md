@@ -16,14 +16,14 @@
 ### 1. Install from PyPI
 
 ```bash
-pip install satusehat-integration-python
+pip install satusehat-integration
 ```
 
 Or with Poetry / UV:
 
 ```bash
-poetry add satusehat-integration-python
-uv add satusehat-integration-python
+poetry add satusehat-integration
+uv add satusehat-integration
 ```
 
 ### 2. Configure environment
