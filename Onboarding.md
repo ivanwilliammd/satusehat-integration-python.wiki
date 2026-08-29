@@ -1,6 +1,6 @@
 # Onboarding (Python)
 
-Quick start guide for getting up and running with satusehat-integration-python.
+Quick start guide for getting up and running with satusehat-integration.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ Quick start guide for getting up and running with satusehat-integration-python.
 ## Step 1 — Install
 
 ```bash
-pip install satusehat-integration-python
+pip install satusehat-integration
 ```
 
 ## Step 2 — Configure Environment

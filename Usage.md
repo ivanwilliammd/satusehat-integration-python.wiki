@@ -3,7 +3,7 @@
 ## 1. Installation & Setup
 
 ```bash
-pip install satusehat-integration-python
+pip install satusehat-integration
 ```
 
 ## 2. Environment Configuration

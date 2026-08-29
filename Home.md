@@ -110,7 +110,7 @@ if __name__ == "__main__":
 ## Architecture Overview
 
 ```
-satusehat_integration_python/
+satusehat-integration/
 ├── satusehat_integration/
 │   ├── __init__.py
 │   ├── oauth2_client.py      # OAuth2 token management
