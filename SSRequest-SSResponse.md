@@ -1,189 +1,194 @@
 # SSRequest & SSResponse
 
-HTTP client for SATUSEHAT FHIR API with OAuth2 token management, automatic retry, and typed response parsing.
+**Bahasa / Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
 
 ---
 
-## SSRequest
+## English
+
+`SSRequest` is the HTTP layer; `SSResponse` wraps what comes back. Both are synchronous.
+
+### Constructing SSRequest
 
 ```python
-from satusehat_integration.ssrequest import SSRequest
+from satusehat_integration import OAuth2Client, SSRequest
 
+oauth2 = OAuth2Client(satusehat_env="DEV")     # credentials from CLIENTID_DEV etc.
+ss = SSRequest(oauth2)
+```
+
+The base URL comes from `oauth2.fhir_url` — the FHIR endpoint of the environment you chose, not the OAuth2
+host. To point somewhere else, pass it explicitly; a token with no `oauth2` object also works when you
+already have one:
+
+```python
+ss = SSRequest(base_url="https://api-satusehat-stg.dto.kemkes.go.id/fhir-r4/v1", token="…")
+```
+
+Tuning goes through `config`, not keyword arguments:
+
+```python
 ss = SSRequest(
-    base_url='https://api-satusehat.kemkes.go.id/fhir-r4/v1',
-    token='your-bearer-token',
-    max_retries=3,
-    timeout=30,
+    oauth2,
+    config={
+        "timeout": 30,          # seconds per request
+        "maxRetries": 5,        # retries on retryable failures
+        "verify": True,         # TLS verification — do not disable in production
+        "log_enabled": True,    # keep the request log in ss.logs
+        "headers": {"X-Request-Id": "…"},
+    },
 )
 ```
 
-### HTTP Methods
+`max_retries` is accepted as an alias for `maxRetries`. `session=` and `sleep_fn=` are there for tests: a
+fake session and a no-op sleep make retry behaviour testable without waiting.
+
+### Methods
 
 ```python
-# GET (search)
-resp = ss.get('Patient', {'Name': 'John'})
-
-# GET (read by ID)
-resp = ss.get('Patient/abc-123')
-
-# POST (create)
-resp = ss.post('Patient', patient_payload)
-
-# PUT (update/replace)
-resp = ss.put('Patient/abc-123', patient_payload)
-
-# DELETE
-resp = ss.delete('Encounter/xyz-789')
+ss.get("Patient", {"name": "Sitorus"})        # search
+ss.get("Patient/abc-123")                     # read by id
+ss.post("Patient", patient_payload)           # create
+ss.put("Patient/abc-123", patient_payload)    # replace
+ss.delete("Encounter/xyz-789")                # delete
+ss.patch("Patient/abc-123", patch_bundle)     # JSON Patch
+ss.patch_fhir_path("Patient/abc-123", bundle) # FHIRPath Patch
+ss.post_bundle("", bundle_payload)            # transaction bundle
 ```
 
----
+The first argument is the path **after** the base URL; `"Patient"` becomes `…/fhir-r4/v1/Patient`. A full
+`https://` URL is used as-is, which is how you follow a `next` link from a search Bundle.
 
-## SSResponse
+### SSResponse
 
 ```python
 class SSResponse:
-    def __init__(self, http_code: int, body: dict, content: str): ...
+    def __init__(self, http_code: int, body: dict | None = None, content: str = ""): ...
 
-    def is_success(self) -> bool
-    def is_error(self) -> bool
+    http_code: int;  body: dict;  content: str          # properties
     def get_http_code(self) -> int
     def get_body(self) -> dict
+    def get_content(self) -> str
+    def is_success(self) -> bool          # 2xx
+    def is_error(self) -> bool
     def get_error_messages(self) -> list[str]
     def get_resource_id(self) -> str | None
-    def get(self, key: str) -> str | None
+    def get(self, resource_type: str = "") -> str | None   # alias of get_resource_id
 ```
 
-### Usage
-
 ```python
-resp = ss.post('Patient', patient_payload)
+resp = ss.post("Patient", patient_payload)
 
 if resp.is_success():
-    patient_id = resp.get_resource_id()
-    print(f'Created Patient/{patient_id}')
+    print("id:", resp.get_resource_id())
 else:
-    for msg in resp.get_error_messages():
-        print(f'Error: {msg}')
+    print(resp.get_http_code(), resp.get_error_messages())
 ```
 
-### GetResourceId() Resolution
+`get_resource_id()` looks in the obvious places — `id` on the resource, `resource_id`/`patient_id` in a
+non-FHIR envelope — and returns `None` rather than raising when the body has no id. It never guesses.
 
-1. `body['id']` — standard resource create/read response
-2. `Bundle.link[?].url` — extract ID from self link
-3. `Bundle.entry[0].resource.id` — first entry in Bundle response
-4. `None` — not found
+### Authentication and retry, inside
 
----
-
-## Retry Behavior
-
-### 401 Unauthorized
-- Refresh token automatically if OAuth2 is configured
-- Exponential backoff: `2^retryCount` seconds (max 60s)
-- Max retries: `max_retries` (default 5)
-
-### 429 Rate Limited
-- Read `Retry-After` header, sleep that many seconds
-- Fallback: `2^retryCount` seconds, capped at 60s
-
-### 5xx Server Error
-- Exponential backoff: `2^retryCount` seconds, capped at 60s
-
-### 4xx Client Error
-- No retry — return immediately
+- The token is taken from `oauth2.token()` (50-minute cache) unless you passed `token=`.
+- A 401 triggers one refresh and one replay before the error is returned; infinite refresh loops are not
+  possible.
+- 429, 5xx, 408 and network errors are retried up to `maxRetries`, honouring `Retry-After` when present.
+- Every attempt is recorded in `ss.logs` when `log_enabled` is on — that list is what to dump into a bug
+  report.
 
 ---
 
-## Full Example
+## Bahasa Indonesia
+
+`SSRequest` adalah lapisan HTTP; `SSResponse` membungkus jawabannya. Keduanya sinkron.
+
+### Membuat SSRequest
 
 ```python
-from satusehat_integration.ssrequest import SSRequest
-from satusehat_integration.builder import (
-    PatientBuilder, EncounterBuilder, BundleBuilder
+from satusehat_integration import OAuth2Client, SSRequest
+
+oauth2 = OAuth2Client(satusehat_env="DEV")     # kredensial dari CLIENTID_DEV dsb.
+ss = SSRequest(oauth2)
+```
+
+Base URL diambil dari `oauth2.fhir_url` — endpoint FHIR environment yang dipilih, bukan host OAuth2. Untuk
+mengarahkan ke tempat lain, berikan eksplisit; token tanpa objek `oauth2` juga bisa dipakai bila Anda
+sudah punya tokennya:
+
+```python
+ss = SSRequest(base_url="https://api-satusehat-stg.dto.kemkes.go.id/fhir-r4/v1", token="…")
+```
+
+Penyetelan lewat `config`, bukan argumen kata kunci:
+
+```python
+ss = SSRequest(
+    oauth2,
+    config={
+        "timeout": 30,          # detik per permintaan
+        "maxRetries": 5,        # ulangan untuk kegagalan yang bisa diulang
+        "verify": True,         # verifikasi TLS — jangan dimatikan di produksi
+        "log_enabled": True,    # simpan log permintaan di ss.logs
+        "headers": {"X-Request-Id": "…"},
+    },
 )
-import uuid
-
-async def main():
-    ss = SSRequest(
-        base_url='https://api-satusehat.kemkes.go.id/fhir-r4/v1',
-        token=os.environ['SS_TOKEN'],
-        max_retries=3,
-    )
-
-    patient_id = str(uuid.uuid4())
-    patient = (
-        PatientBuilder()
-        .set_nik('3312345678901234')
-        .set_name(family='Doe', given=['John'], use='official')
-        .set_gender('male')
-        .set_birth_date('1990-01-15')
-        .set_active(True)
-        .build()
-    )
-
-    encounter_id = str(uuid.uuid4())
-    encounter = (
-        EncounterBuilder()
-        .set_status('finished')
-        .set_class(code='IMP', display='inpatient encounter')
-        .set_patient(f'urn:uuid:{patient_id}')
-        .set_service_provider(f'Organization/{org_id}')
-        .build()
-    )
-
-    bundle = (
-        BundleBuilder()
-        .set_type('transaction')
-        .set_timestamp('2024-01-15T08:00:00+00:00')
-        .add_entry({
-            'fullUrl': f'urn:uuid:{patient_id}',
-            'resource': patient,
-            'request': {'method': 'POST', 'url': 'Patient'},
-        })
-        .add_entry({
-            'fullUrl': f'urn:uuid:{encounter_id}',
-            'resource': encounter,
-            'request': {'method': 'POST', 'url': 'Encounter'},
-        })
-        .build()
-    )
-
-    resp = ss.post('', bundle)
-
-    if resp.is_success():
-        print('Bundle created successfully')
-    else:
-        print('Errors:')
-        for msg in resp.get_error_messages():
-            print(f' - {msg}')
 ```
 
----
+`max_retries` diterima sebagai alias `maxRetries`. `session=` dan `sleep_fn=` disediakan untuk pengujian:
+session palsu dan sleep tanpa jeda membuat perilaku ulang bisa diuji tanpa menunggu.
 
-## OAuth2Client
+### Metode
 
 ```python
-from satusehat_integration.oauth2 import OAuth2Client
-
-oauth2 = OAuth2Client(
-    client_id=os.environ['SS_CLIENT_ID'],
-    client_secret=os.environ['SS_CLIENT_SECRET'],
-    base_url='https://api-satusehat.kemkes.go.id/oauth2/v1',
-)
-
-token = oauth2.get_access_token()
+ss.get("Patient", {"name": "Sitorus"})        # pencarian
+ss.get("Patient/abc-123")                     # baca per id
+ss.post("Patient", patient_payload)           # buat
+ss.put("Patient/abc-123", patient_payload)    # ganti
+ss.delete("Encounter/xyz-789")                # hapus
+ss.patch("Patient/abc-123", patch_bundle)     # JSON Patch
+ss.patch_fhir_path("Patient/abc-123", bundle) # FHIRPath Patch
+ss.post_bundle("", bundle_payload)            # transaction bundle
 ```
 
----
+Argumen pertama adalah path **setelah** base URL; `"Patient"` menjadi `…/fhir-r4/v1/Patient`. URL
+`https://` penuh dipakai apa adanya — itulah cara mengikuti tautan `next` dari Bundle hasil pencarian.
 
-## RateLimiter
+### SSResponse
 
 ```python
-from satusehat_integration.ratelimiter import RateLimiter
+class SSResponse:
+    def __init__(self, http_code: int, body: dict | None = None, content: str = ""): ...
 
-limiter = RateLimiter(rpm=60, burst=10)
-
-for patient in patients:
-    limiter.wait()
-    resp = ss.post('Patient', patient)
+    http_code: int;  body: dict;  content: str          # properti
+    def get_http_code(self) -> int
+    def get_body(self) -> dict
+    def get_content(self) -> str
+    def is_success(self) -> bool          # 2xx
+    def is_error(self) -> bool
+    def get_error_messages(self) -> list[str]
+    def get_resource_id(self) -> str | None
+    def get(self, resource_type: str = "") -> str | None   # alias get_resource_id
 ```
+
+```python
+resp = ss.post("Patient", patient_payload)
+
+if resp.is_success():
+    print("id:", resp.get_resource_id())
+else:
+    print(resp.get_http_code(), resp.get_error_messages())
+```
+
+`get_resource_id()` mencari di tempat yang wajar — `id` pada resource, `resource_id`/`patient_id` pada
+amplop non-FHIR — dan mengembalikan `None`, bukan melempar galat, bila body tidak punya id. Ia tidak
+pernah menebak.
+
+### Autentikasi dan ulangan, dari dalam
+
+- Token diambil dari `oauth2.token()` (cache 50 menit) kecuali Anda memberi `token=`.
+- 401 memicu satu penyegaran token dan satu pengiriman ulang sebelum galat dikembalikan; perulangan
+  penyegaran tanpa akhir tidak mungkin terjadi.
+- 429, 5xx, 408, dan galat jaringan diulang sampai `maxRetries`, menghormati `Retry-After` bila ada.
+- Setiap percobaan dicatat di `ss.logs` bila `log_enabled` menyala — daftar itulah yang dilampirkan saat
+  melaporkan masalah.
