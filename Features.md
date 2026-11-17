@@ -21,7 +21,7 @@ Measured from the source tree, not from a release note:
  28  terminology modules       satusehat_integration/terminology/
   8  queue modules             satusehat_integration/queue/
 144  R5 builder modules        satusehat_integration/r5/builder/
- 34  R4 element definitions    satusehat_integration/conformance/_r4_elements_generated.py
+148  R4 resources (3,716 element paths)  satusehat_integration/conformance/_r4_elements_generated.py
 2,080 passing tests (+2 skipped)
 ```
 
@@ -44,9 +44,9 @@ Reference             .build() → dict
 
 ### Correctness features
 
-- **R4 element guard** — 34 R4 resource definitions, so a builder that sets an element outside the
-  specification can be caught before the request is sent (`conformance/r4_element_guard.py`).
-- **Rule numbers** — `SSValidationError` maps 657 Ministry rule numbers, so an error message can be
+- **R4 element guard** — 148 R4 resources and 3,716 element paths, so a builder that sets an element
+  outside the specification can be caught before the request is sent (`conformance/r4_element_guard.py`).
+- **Rule numbers** — `SSValidationError` maps 558 Ministry rule numbers, so an error message can be
   answered programmatically instead of by eye.
 - **Retry classification** — `ErrorClassifier` returns `retryable`, so a queue never has to guess which
   400s are worth retrying.
@@ -79,7 +79,7 @@ Diukur dari kode sumber, bukan dari catatan rilis:
  28  modul terminologi        satusehat_integration/terminology/
   8  modul antrean            satusehat_integration/queue/
 144  modul builder R5         satusehat_integration/r5/builder/
- 34  definisi elemen R4       satusehat_integration/conformance/_r4_elements_generated.py
+148  resource R4 (3.716 jalur elemen)  satusehat_integration/conformance/_r4_elements_generated.py
 2.080 uji lulus (+2 dilewati)
 ```
 
@@ -102,9 +102,9 @@ Reference             .build() → dict
 
 ### Fitur kebenaran data
 
-- **Penjaga elemen R4** — 34 definisi resource R4, sehingga builder yang menyetel elemen di luar
-  spesifikasi bisa tertangkap sebelum permintaan dikirim (`conformance/r4_element_guard.py`).
-- **Nomor aturan** — `SSValidationError` memetakan 657 nomor aturan Kementerian, jadi pesan galat bisa
+- **Penjaga elemen R4** — 148 resource R4 dan 3.716 jalur elemen, sehingga builder yang menyetel elemen
+  di luar spesifikasi bisa tertangkap sebelum permintaan dikirim (`conformance/r4_element_guard.py`).
+- **Nomor aturan** — `SSValidationError` memetakan 558 nomor aturan Kementerian, jadi pesan galat bisa
   dijawab secara program, bukan dengan mata.
 - **Klasifikasi ulangan** — `ErrorClassifier` mengembalikan `retryable`, sehingga antrean tidak perlu
   menebak 400 mana yang layak diulang.
