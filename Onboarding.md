@@ -70,7 +70,6 @@ from dotenv import load_dotenv
 from satusehat_integration import OAuth2Client, SSRequest
 from satusehat_integration.builder import PatientBuilder
 from satusehat_integration.datatype import Identifier, HumanName
-from satusehat_integration.terminology import SatusehatNonStandard
 
 load_dotenv()
 
@@ -85,7 +84,7 @@ ss = SSRequest(oauth2)
 patient = (
     PatientBuilder()
     .add_identifier(
-        Identifier(system=SatusehatNonStandard.NIK, value="3312345678901234", use="official")
+        Identifier(system="https://fhir.kemkes.go.id/id/nik", value="3312345678901234", use="official")
     )
     .add_name(HumanName(family="Sitorus", given=["John"], use="official"))
     .set_gender("male")
@@ -101,6 +100,9 @@ else:
     for message in response.get_error_messages():
         print("Error:", message)
 ```
+
+The NIK system is written as a literal here because this SDK has no `SatusehatNonStandard` class — the
+constant exists in the PHP package. The value is the same: `https://fhir.kemkes.go.id/id/nik`, lower case.
 
 ### Next steps
 
@@ -179,7 +181,6 @@ from dotenv import load_dotenv
 from satusehat_integration import OAuth2Client, SSRequest
 from satusehat_integration.builder import PatientBuilder
 from satusehat_integration.datatype import Identifier, HumanName
-from satusehat_integration.terminology import SatusehatNonStandard
 
 load_dotenv()
 
@@ -194,7 +195,7 @@ ss = SSRequest(oauth2)
 patient = (
     PatientBuilder()
     .add_identifier(
-        Identifier(system=SatusehatNonStandard.NIK, value="3312345678901234", use="official")
+        Identifier(system="https://fhir.kemkes.go.id/id/nik", value="3312345678901234", use="official")
     )
     .add_name(HumanName(family="Sitorus", given=["John"], use="official"))
     .set_gender("male")
@@ -210,6 +211,9 @@ else:
     for message in response.get_error_messages():
         print("Error:", message)
 ```
+
+System NIK ditulis sebagai literal di sini karena SDK ini belum punya kelas `SatusehatNonStandard` —
+konstanta itu ada di paket PHP. Nilainya sama: `https://fhir.kemkes.go.id/id/nik`, huruf kecil.
 
 ### Langkah berikutnya
 
