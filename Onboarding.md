@@ -32,9 +32,9 @@ python -c "import satusehat_integration; print(satusehat_integration.__file__)"
 
 ```env
 SATUSEHAT_ENV=DEV           # DEV | STG | PROD
-SATUSEHAT_CLIENT_ID=your_client_id
-SATUSEHAT_CLIENT_SECRET=your_client_secret
-SATUSEHAT_ORGANIZATION_ID=your_org_id
+CLIENTID_DEV=your_client_id
+CLIENTSECRET_DEV=your_client_secret
+ORGID_DEV=your_org_id
 ```
 
 ### Step 3 — Verify the token
@@ -50,9 +50,9 @@ load_dotenv()
 
 client = OAuth2Client(
     satusehat_env=os.getenv("SATUSEHAT_ENV", "DEV"),
-    client_id=os.getenv("SATUSEHAT_CLIENT_ID", ""),
-    client_secret=os.getenv("SATUSEHAT_CLIENT_SECRET", ""),
-    organization_id=os.getenv("SATUSEHAT_ORGANIZATION_ID", ""),
+    client_id=os.getenv("CLIENTID_DEV", ""),
+    client_secret=os.getenv("CLIENTSECRET_DEV", ""),
+    organization_id=os.getenv("ORGID_DEV", ""),
 )
 
 print("Token OK:", bool(client.token()))
@@ -75,9 +75,9 @@ load_dotenv()
 
 oauth2 = OAuth2Client(
     satusehat_env=os.getenv("SATUSEHAT_ENV", "DEV"),
-    client_id=os.getenv("SATUSEHAT_CLIENT_ID", ""),
-    client_secret=os.getenv("SATUSEHAT_CLIENT_SECRET", ""),
-    organization_id=os.getenv("SATUSEHAT_ORGANIZATION_ID", ""),
+    client_id=os.getenv("CLIENTID_DEV", ""),
+    client_secret=os.getenv("CLIENTSECRET_DEV", ""),
+    organization_id=os.getenv("ORGID_DEV", ""),
 )
 ss = SSRequest(oauth2)
 
@@ -143,9 +143,9 @@ python -c "import satusehat_integration; print(satusehat_integration.__file__)"
 
 ```env
 SATUSEHAT_ENV=DEV           # DEV | STG | PROD
-SATUSEHAT_CLIENT_ID=your_client_id
-SATUSEHAT_CLIENT_SECRET=your_client_secret
-SATUSEHAT_ORGANIZATION_ID=your_org_id
+CLIENTID_DEV=your_client_id
+CLIENTSECRET_DEV=your_client_secret
+ORGID_DEV=your_org_id
 ```
 
 ### Langkah 3 — Pastikan token
@@ -161,9 +161,9 @@ load_dotenv()
 
 client = OAuth2Client(
     satusehat_env=os.getenv("SATUSEHAT_ENV", "DEV"),
-    client_id=os.getenv("SATUSEHAT_CLIENT_ID", ""),
-    client_secret=os.getenv("SATUSEHAT_CLIENT_SECRET", ""),
-    organization_id=os.getenv("SATUSEHAT_ORGANIZATION_ID", ""),
+    client_id=os.getenv("CLIENTID_DEV", ""),
+    client_secret=os.getenv("CLIENTSECRET_DEV", ""),
+    organization_id=os.getenv("ORGID_DEV", ""),
 )
 
 print("Token OK:", bool(client.token()))
@@ -186,9 +186,9 @@ load_dotenv()
 
 oauth2 = OAuth2Client(
     satusehat_env=os.getenv("SATUSEHAT_ENV", "DEV"),
-    client_id=os.getenv("SATUSEHAT_CLIENT_ID", ""),
-    client_secret=os.getenv("SATUSEHAT_CLIENT_SECRET", ""),
-    organization_id=os.getenv("SATUSEHAT_ORGANIZATION_ID", ""),
+    client_id=os.getenv("CLIENTID_DEV", ""),
+    client_secret=os.getenv("CLIENTSECRET_DEV", ""),
+    organization_id=os.getenv("ORGID_DEV", ""),
 )
 ss = SSRequest(oauth2)
 
