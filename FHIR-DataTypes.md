@@ -1,264 +1,103 @@
-# FHIR DataTypes
+# FHIR data types
 
-Package: `satusehat_integration`
-
-All DataTypes are Python classes with `to_array()` method returning FHIR JSON (nil values excluded).
+**Bahasa / Language:** [English](#english) · [Bahasa Indonesia](#bahasa-indonesia)
 
 ---
 
-## Identity & Person
+## English
 
-### Identifier
+33 concrete classes plus the abstract `DataType` base, all in
+`satusehat_integration/datatype/datatypes.py`, re-exported from `satusehat_integration.datatype`.
+
 ```python
-from satusehat_integration.datatype.datatypes import (
-    Identifier, CodeableConcept, Period, Reference
-)
+from satusehat_integration.datatype import Identifier, HumanName, CodeableConcept, Coding
 
-identifier = Identifier(
-    system='http://sys-ids.kemkes.go.id/nik',
-    value='3312345678901234',
-    use='official',
-    type=CodeableConcept(text='NIK'),
-    period=Period(start='2020-01-01T00:00:00+00:00'),
-    assigner=Reference(reference='Organization/123'),
-)
-# to_array(): {"system":"...","value":"3312345678901234","use":"official","type":{"coding":[],"text":"NIK"},"period":{"start":"2020-01-01T00:00:00+00:00"},"assigner":{"reference":"Organization/123"}}
+nik = Identifier(system="https://fhir.kemkes.go.id/id/nik", value="3312345678901234", use="official")
+name = HumanName(family="Sitorus", given=["John"], use="official")
+gender = CodeableConcept(coding=[Coding(system="http://hl7.org/fhir/administrative-gender", code="male", display="Male")])
+
+nik.to_array()   # {'use': 'official', 'system': '…', 'value': '3312345678901234'}
 ```
 
-### HumanName
-```python
-from satusehat_integration.datatype.datatypes import HumanName
+### Conventions
 
-name = HumanName(
-    use='official',
-    family='Doe',
-    given=['John', 'Michael'],
-    prefix=['Dr.'],
-    suffix=['SpPD'],
-)
-# to_array(): {"use":"official","family":"Doe","given":["John","Michael"],"prefix":["Dr."],"suffix":["SpPD"]}
-```
+- **Keyword arguments in the constructor** — every field can be set at construction time; `to_array()`
+  produces the FHIR JSON.
+- **Empty values are dropped**: `None` and `""` never reach the payload, including inside nested objects.
+- **No validation.** `Identifier` accepts any string in `value`; the server decides whether it is a valid
+  NIK.
+- **Not immutable** — unlike the Node port, these are ordinary mutable objects. Do not share one instance
+  between two builders and expect independence.
+- **`to_array()`**, not `to_json()`: it returns a `dict`, not a string. `json.dumps()` is the caller's
+  job.
 
-### Address
-```python
-from satusehat_integration.datatype.datatypes import Address
+The field table below stays in English: the field names are English in the FHIR specification, and
+translating the description while leaving the name would create two vocabularies for one field.
 
-address = Address(
-    use='home',
-    type='physical',
-    line=['Jl. Sudirman No. 123'],
-    city='Jakarta',
-    district='Menteng',
-    postal_code='10310',
-    country='ID',
-)
-```
-
-### ContactPoint
-```python
-from satusehat_integration.datatype.datatypes import ContactPoint
-
-phone = ContactPoint(
-    system='phone',
-    value='+6281234567890',
-    use='mobile',
-)
-```
+| Class | Constructor parameters (first four) |
+|---|---|
+| `Address` | `use`, `type`, `text`, `line` |
+| `Age` | `value`, `comparator`, `unit`, `system` |
+| `Annotation` | `author`, `text`, `time` |
+| `Attachment` | `contentType`, `data`, `url` |
+| `CodeableConcept` | `coding`, `text` |
+| `Coding` | `system`, `code`, `display`, `version` |
+| `ContactPoint` | `system`, `value`, `use`, `rank` |
+| `Count` | `value`, `comparator`, `unit`, `system` |
+| `DataRequirement` | `args`, `kwargs` |
+| `Distance` | `value`, `comparator`, `unit`, `system` |
+| `Dosage` | `args`, `kwargs` |
+| `DosageDoseAndRate` | `args`, `kwargs` |
+| `Duration` | `value`, `comparator`, `unit`, `system` |
+| `Expression` | `language`, `expression`, `description` |
+| `Extension` | `url`, `value` |
+| `HumanName` | `family`, `given`, `use`, `text` |
+| `Identifier` | `system`, `value`, `use`, `type` |
+| `Money` | `value`, `currency` |
+| `Narrative` | `status`, `div` |
+| `ParameterComponent` | `name`, `value_key`, `value`, `resource` |
+| `ParameterDefinition` | `name`, `use`, `min`, `max` |
+| `Period` | `start`, `end` |
+| `Quantity` | `value`, `comparator`, `unit`, `system` |
+| `Range` | `low`, `high` |
+| `Ratio` | `numerator`, `denominator` |
+| `Reference` | `reference`, `display` |
+| `RelatedArtifact` | `type`, `display` |
+| `SampledData` | `origin`, `period`, `factor`, `lowerLimit` |
+| `Signature` | `args`, `kwargs` |
+| `SimpleQuantity` | `value`, `unit`, `system`, `code` |
+| `Timing` | `args`, `kwargs` |
+| `TimingRepeat` | `args`, `kwargs` |
+| `TriggerDefinition` | `type` |
 
 ---
 
-## Coding & Concept
+## Bahasa Indonesia
 
-### Coding
+33 kelas konkret ditambah kelas dasar abstrak `DataType`, semuanya di
+`satusehat_integration/datatype/datatypes.py`, dan diekspor ulang dari `satusehat_integration.datatype`.
+
 ```python
-from satusehat_integration.datatype.datatypes import Coding
+from satusehat_integration.datatype import Identifier, HumanName, CodeableConcept, Coding
 
-gender = Coding(
-    system='http://hl7.org/fhir/administrative-gender',
-    code='male',
-    display='Male',
-)
+nik = Identifier(system="https://fhir.kemkes.go.id/id/nik", value="3312345678901234", use="official")
+name = HumanName(family="Sitorus", given=["John"], use="official")
+gender = CodeableConcept(coding=[Coding(system="http://hl7.org/fhir/administrative-gender", code="male", display="Male")])
+
+nik.to_array()   # {'use': 'official', 'system': '…', 'value': '…'}
 ```
 
-### CodeableConcept
-```python
-from satusehat_integration.datatype.datatypes import CodeableConcept, Coding
+### Kebiasaan yang berlaku
 
-# Constructor with Coding
-gender = CodeableConcept(
-    coding=Coding(
-        system='http://hl7.org/fhir/administrative-gender',
-        code='male',
-        display='Male',
-    ),
-    text='Male',
-)
+- **Argumen kata kunci di konstruktor** — setiap field bisa diisi saat pembuatan objek; `to_array()`
+  menghasilkan JSON FHIR.
+- **Nilai kosong dibuang**: `None` dan `""` tidak pernah sampai ke payload, termasuk di dalam objek
+  bersarang.
+- **Tanpa validasi.** `Identifier` menerima string apa pun di `value`; server yang memutuskan apakah itu
+  NIK yang sah.
+- **Tidak immutable** — berbeda dengan port Node, objek di sini bisa diubah. Jangan berbagi satu instance
+  antara dua builder lalu berharap keduanya mandiri.
+- **`to_array()`**, bukan `to_json()`: keluarannya `dict`, bukan string. `json.dumps()` urusan pemanggil.
 
-# Fluent multiple codings
-condition_code = (
-    CodeableConcept()
-    .add_coding(Coding(
-        system='http://terminology.kemkes.go.id/CodeSystem/clinical-term',
-        code='A00.1',
-        display='Cholera due to Vibrio cholerae',
-    ))
-    .add_coding(Coding(
-        system='http://hl7.org/fhir/sid/icd-10',
-        code='A00.1',
-        display='Cholera due to Vibrio cholerae',
-    ))
-    .set_text('A00.1 - Cholera')
-)
-```
-
----
-
-## Medical / Clinical
-
-### Quantity
-```python
-from satusehat_integration.datatype.datatypes import Quantity
-
-quantity = Quantity(
-    value=120.5,
-    comparator='>=',
-    unit='mmHg',
-    system='http://unitsofmeasure.org',
-    code='mm[Hg]',
-)
-```
-
-### Range, Ratio, Annotation
-```python
-from satusehat_integration.datatype.datatypes import Range, Quantity, Ratio, Annotation
-
-range = Range(
-    low=Quantity(value=90, unit='mmHg'),
-    high=Quantity(value=140, unit='mmHg'),
-)
-
-ratio = Ratio(
-    numerator=Quantity(value=1, unit='tab'),
-    denominator=Quantity(value=1, unit='day'),
-)
-
-note = Annotation(
-    author_string='Dr. Smith',
-    text='Patient shows improvement',
-    time='2024-01-15T10:30:00+00:00',
-)
-```
-
----
-
-## Temporal
-
-### Period
-```python
-from satusehat_integration.datatype.datatypes import Period
-
-period = Period(
-    start='2024-01-01T00:00:00+00:00',
-    end='2024-12-31T23:59:59+00:00',
-)
-```
-
----
-
-## Document / Content
-
-### Narrative
-```python
-from satusehat_integration.datatype.datatypes import Narrative
-
-narrative = Narrative(
-    status='generated',
-    div='<div xmlns="http://www.w3.org/1999/xhtml"><p>Patient in stable condition.</p></div>',
-)
-```
-
-### Attachment
-```python
-from satusehat_integration.datatype.datatypes import Attachment
-import base64
-
-attachment = Attachment(
-    content_type='application/pdf',
-    language='id-ID',
-    data=base64.b64encode(pdf_content).decode(),
-    title='Lab Results',
-    creation='2024-01-15T10:00:00+00:00',
-)
-```
-
----
-
-## Reference & Infrastructure
-
-### Reference
-```python
-from satusehat_integration.datatype.datatypes import Reference
-
-ref = Reference(
-    reference='Patient/abc-123-uuid',
-    display='John Doe',
-)
-# to_array(): {"reference":"Patient/abc-123-uuid","display":"John Doe"}
-```
-
-### Extension
-```python
-from satusehat_integration.datatype.datatypes import Extension
-
-ext = Extension(
-    url='http://hl7.org/fhir/StructureDefinition/patient-nationality',
-    value_string='Indonesia',
-)
-```
-
-### Money
-```python
-from satusehat_integration.datatype.datatypes import Money
-
-amount = Money(value=150000.00, currency='IDR')
-# to_array(): {"value":150000.00,"currency":"IDR"}
-```
-
----
-
-## All 32 DataType Classes
-
-| # | Class | Description |
-|---|-------|-------------|
-| 1 | `DataType` | Abstract base; to_array(), nil filtering |
-| 2 | `Identifier` | Identifier with system/value |
-| 3 | `HumanName` | Person name |
-| 4 | `Address` | FHIR Address |
-| 5 | `ContactPoint` | Phone/email/fax |
-| 6 | `CodeableConcept` | Coding array + text |
-| 7 | `Coding` | system, code, display |
-| 8 | `Reference` | Reference to another resource |
-| 9 | `Period` | Start/end time period |
-| 10 | `Quantity` | Numeric value with unit |
-| 11 | `SimpleQuantity` | UCUM-constrained Quantity |
-| 12 | `Range` | Low/high range |
-| 13 | `Ratio` | Numerator/denominator |
-| 14 | `Age` | Age quantity |
-| 15 | `Duration` | Duration quantity |
-| 16 | `Distance` | Distance quantity |
-| 17 | `Count` | Count quantity |
-| 18 | `Money` | Monetary amount |
-| 19 | `Narrative` | XHTML narrative |
-| 20 | `Annotation` | Clinical annotation |
-| 21 | `Attachment` | Content attachment |
-| 22 | `Signature` | Digital signature |
-| 23 | `Dosage` | Medication dosage instructions |
-| 24 | `DosageDoseAndRate` | Dosage dose and rate |
-| 25 | `Timing` | Event timing schedule |
-| 26 | `TimingRepeat` | Repeat timing pattern |
-| 27 | `Extension` | FHIR extension wrapper |
-| 28 | `RelatedArtifact` | Related resource artifact |
-| 29 | `Expression` | Clinical expression |
-| 30 | `TriggerDefinition` | Event trigger |
-| 31 | `ParameterDefinition` | Parameter definition |
-| 32 | `DataRequirement` | Data requirements for queries |
+Tabel field di atas sengaja dibiarkan berbahasa Inggris: nama field-nya memang Inggris di spesifikasi
+FHIR, dan menerjemahkan keterangan sementara namanya tetap akan menciptakan dua kosakata untuk satu field.
